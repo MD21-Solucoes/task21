@@ -201,3 +201,15 @@ CACHES = {
         'OPTIONS': {'MAX_ENTRIES': 10000},
     },
 }
+
+# MD21 local ecosystem integration.
+import sys
+sys.path.insert(0, str(BASE_DIR.parent))
+MD21_APP = 'task21'
+MD21_COMPANIES_ROUTE = 'companies:select'
+MD21_PORTAL_URL = os.environ.get('MD21_PORTAL_URL', 'http://127.0.0.1:8020/')
+MD21_TICKET_DATABASE = BASE_DIR.parent / 'PORTAL21' / 'tickets.sqlite3'
+
+# Feature-gated OpenID Connect integration. Local login remains available.
+from md21_sso.configuration import configure as configure_md21_sso
+configure_md21_sso(globals())

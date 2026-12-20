@@ -19,7 +19,11 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from md21_bridge import views as md21_views
+
 urlpatterns = [
+    path('md21/entrar/', md21_views.enter, name='md21_enter'),
+    path('md21/', md21_views.portal, name='md21_portal'),
     path('', include('apps.accounts.urls')),
     path('', include('apps.dashboard.urls')),
     path('empresas/', include('apps.companies.urls')),
@@ -39,3 +43,6 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+if settings.MD21_SSO_ENABLED:
+    urlpatterns += [path('sso/', include('md21_sso.urls'))]

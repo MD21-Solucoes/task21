@@ -31,3 +31,10 @@ reinicie apenas o serviço web do projeto task21. Não use `docker system prune`
 Para importar dados locais, exporte uma cópia consistente do SQLite com
 `dumpdata --natural-foreign --natural-primary --exclude contenttypes --exclude auth.permission --exclude sessions.session --exclude admin.logentry`,
 e carregue com `loaddata` num banco Task21 novo. Nunca comite fixtures reais.
+
+
+## Acesso unico MD21
+
+O receptor OpenID Connect esta em `md21_sso/`. A producao usa `MD21_SSO_ENABLED=True`, `MD21_ISSUER=https://app.md21.com.br/o`, `MD21_PORTAL_URL=https://app.md21.com.br/portal/`, `MD21_CLIENT_ID` e `MD21_CLIENT_SECRET` no ambiente privado do servidor. A conta central e vinculada explicitamente pelo comando `link_md21_identity`; usuarios nao sao criados nem associados por e-mail. O login local e as permissoes existentes permanecem disponiveis.
+
+Instale `deploy/nginx-sso-logging.conf` em `/etc/nginx/conf.d/md21-sso-logging.conf` antes de usar o virtual host atualizado: os callbacks mantem logs sem gravar codigos de autorizacao.
