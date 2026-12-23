@@ -98,11 +98,10 @@
                 {% endif %}
                 <a class="table-link" href="{% url 'customers:detail' customer.pk %}">Visão 360º</a>
 
+                <a class="icon-action" href="{% url 'customers:update' customer.pk %}" aria-label="Editar cliente" title="Editar cliente">{% include 'action_icon.html' with action='edit' %}</a>
                 <form class="table-delete-form" method="post" action="{% url 'customers:delete' customer.pk %}" data-confirm-delete="Deseja realmente deletar este cliente?">
                   {% csrf_token %}
-                  <button class="table-icon-danger" type="submit" title="Excluir cliente" aria-label="Excluir cliente">
-                    <i data-lucide="trash-2"></i>
-                  </button>
+                  <button class="table-icon-danger icon-action icon-action-delete" type="submit" title="Excluir cliente" aria-label="Excluir cliente">{% include 'action_icon.html' with action='delete' %}</button>
                 </form>
               </div>{% endif %}
             </td>

@@ -128,9 +128,7 @@
           {% for contact_form in formset %}
             <div class="contact-row">
               {% if contact_form.DELETE %}
-                <button class="contact-remove-button" type="button" data-remove-contact aria-label="Remover contato">
-                  <i data-lucide="x"></i>
-                </button>
+                <button class="contact-remove-button icon-action icon-action-delete" type="button" data-remove-contact aria-label="Remover contato" title="Remover contato">{% include 'action_icon.html' with action='delete' %}</button>
               {% endif %}
               {{ contact_form.id }}
               <div class="form-grid cols-5">
@@ -152,9 +150,7 @@
         <template id="empty-contact-form">
           <div class="contact-row">
             {% if formset.empty_form.DELETE %}
-              <button class="contact-remove-button" type="button" data-remove-contact aria-label="Remover contato">
-                <i data-lucide="x"></i>
-              </button>
+              <button class="contact-remove-button icon-action icon-action-delete" type="button" data-remove-contact aria-label="Remover contato" title="Remover contato">{% include 'action_icon.html' with action='delete' %}</button>
             {% endif %}
             {{ formset.empty_form.id }}
             <div class="form-grid cols-5">

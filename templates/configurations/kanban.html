@@ -45,9 +45,9 @@
               {{ row.form.score.errors }}
             </label>
             <div class="settings-item-actions">
-              <button class="settings-edit" type="button" data-edit-settings {% if row.editing %}hidden{% endif %}>Editar</button>
+              <button class="settings-edit icon-action" type="button" data-edit-settings {% if row.editing %}hidden{% endif %} aria-label="Editar" title="Editar">{% include 'action_icon.html' with action='edit' %}</button>
               <button class="settings-save" type="submit" {% if not row.editing %}hidden{% endif %}>Salvar</button>
-              <button class="settings-delete" type="submit" name="action" value="delete" formnovalidate>Excluir</button>
+              <button class="settings-delete icon-action icon-action-delete" type="submit" name="action" value="delete" formnovalidate aria-label="Excluir" title="Excluir">{% include 'action_icon.html' with action='delete' %}</button>
             </div>
           </form>
         {% empty %}<p class="settings-empty">Nenhuma coluna cadastrada ainda.</p>{% endfor %}

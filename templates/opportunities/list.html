@@ -15,7 +15,7 @@
       <td>{{ negotiation.customer.salesperson|default:'—' }}</td>
       <td>{{ negotiation.negotiation_tasks|length }}</td>
       <td>{{ negotiation.expected_close_date|date:'d/m/Y'|default:'—' }}</td>
-      <td><div class="table-actions"><a class="table-link" href="{% url 'opportunities:update' negotiation.pk %}">Editar</a></div></td>
+      <td><div class="table-actions"><a class="table-link icon-action" href="{% url 'opportunities:update' negotiation.pk %}" aria-label="Editar" title="Editar">{% include 'action_icon.html' with action='edit' %}</a></div></td>
     </tr>{% empty %}<tr><td colspan="9" class="empty-row">Nenhuma negociação encontrada.</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
