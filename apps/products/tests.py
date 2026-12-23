@@ -75,3 +75,44 @@ class ProductTests(TestCase):
         product.save(update_fields=['name'])
         product.refresh_from_db()
         self.assertEqual(product.name, 'AÇO COM PROTEÇÃO')
+
+
+class CatalogDeletionTests(TestCase):
+    def setUp(self):
+        self.company = Company.objects.create(name='Empresa catálogo')
+        self.other = Company.objects.create(name='Outra empresa')
+        self.user = get_user_model().objects.create_superuser(username='catalog-delete-test', password='test')
+        self.client.force_login(self.user)
+        session = self.client.session
+        session['selected_company_id'] = self.company.pk
+        session.save()
+
+    def test_delete_is_post_only_and_preserves_record(self):
+        item = Product.objects.create(company=self.company, name='Cadastro')
+        url = reverse('products:delete', args=[item.pk])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertRedirects(self.client.post(url), reverse('products:list'))
+        item.refresh_from_db()
+        self.assertFalse(item.is_active)
+        self.assertNotContains(self.client.get(reverse('products:list')), 'data-product-url=')
+
+    def test_cannot_delete_another_company_item(self):
+        item = Product.objects.create(company=self.other, name='Protegido')
+        self.assertEqual(self.client.post(reverse('products:delete', args=[item.pk])).status_code, 404)
+        item.refresh_from_db()
+        self.assertTrue(item.is_active)
+
+    def test_delete_requires_login_and_csrf(self):
+        from django.test import Client
+        item = Product.objects.create(company=self.company, name='Protegido')
+        url = reverse('products:delete', args=[item.pk])
+        self.client.logout()
+        self.assertEqual(self.client.post(url).status_code, 302)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        session = client.session
+        session['selected_company_id'] = self.company.pk
+        session.save()
+        self.assertEqual(client.post(url).status_code, 403)
+        item.refresh_from_db()
+        self.assertTrue(item.is_active)

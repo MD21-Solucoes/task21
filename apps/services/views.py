@@ -1,3 +1,4 @@
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -30,3 +31,13 @@ def service_form(request, pk=None):
     return render(request, 'services/form.html', {'form': form, 'service': service,
         'main_fields': [form[name] for name in form.fields if name not in fiscal_names],
         'fiscal_fields': [form[name] for name in fiscal_names]})
+
+
+@require_POST
+@require_selected_company
+def service_delete(request, pk):
+    item = get_object_or_404(Service, company=get_selected_company(request), is_active=True, pk=pk)
+    item.is_active = False
+    item.save(update_fields=['is_active', 'updated_at'])
+    messages.success(request, 'Cadastro excluído com sucesso.')
+    return redirect('services:list')
