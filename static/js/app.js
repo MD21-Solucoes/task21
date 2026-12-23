@@ -287,7 +287,6 @@ const updateTaxIdType = () => {
   }
 };
 
-let lastSearchedCnpj = "";
 let cnpjSearchController = null;
 
 const searchCnpj = async () => {
@@ -305,12 +304,11 @@ const searchCnpj = async () => {
     return;
   }
 
-  if (cnpj === lastSearchedCnpj) {
+  if (searchButton?.disabled) return;
+  if (!window.confirm("Gostaria de cadastrar os dados desse CNPJ?")) {
+    setTaxIdHint("Consulta cancelada. Os dados foram mantidos.");
     return;
   }
-
-  lastSearchedCnpj = cnpj;
-  setFieldValue("[data-person-type]", "company");
   setTaxIdHint("Consultando CNPJ.ws...", "");
 
   if (searchButton) {
@@ -340,11 +338,17 @@ const searchCnpj = async () => {
       throw new Error(payload.error || "Não foi possível consultar esse CNPJ.");
     }
 
+    const existingFields = ["company-name", "trading-name", "phone", "whatsapp", "email", "postal-code", "address-line", "street-number", "complement", "neighborhood", "city", "state", "segment"];
+    const hasExistingData = existingFields.some(name => document.querySelector(`[data-${name}]`)?.value.trim());
+    if (hasExistingData && !window.confirm("Já existem dados preenchidos neste cadastro. Deseja sobrescrevê-los com os dados desse CNPJ?")) {
+      setTaxIdHint("Preenchimento cancelado. Os dados foram mantidos.");
+      return;
+    }
+    setFieldValue("[data-person-type]", "company");
     fillCustomerFromCnpjWs(payload.data);
     setTaxIdHint("Dados preenchidos pelo CNPJ.ws.", "success");
   } catch (error) {
     if (error.name !== "AbortError") {
-      lastSearchedCnpj = "";
       const message =
         error instanceof TypeError
           ? "Não consegui conectar ao servidor local. Confirme se o Django está rodando em http://127.0.0.1:8021."
@@ -370,9 +374,9 @@ const fillCustomerFromCnpjWs = (data) => {
 
   setFieldValue("[data-company-name]", data.razao_social);
   setFieldValue("[data-trading-name]", establishment.nome_fantasia);
-  setFieldValue("[data-phone]", phone, { onlyIfEmpty: true });
-  setFieldValue("[data-whatsapp]", phone, { onlyIfEmpty: true });
-  setFieldValue("[data-email]", establishment.email, { onlyIfEmpty: true });
+  setFieldValue("[data-phone]", phone);
+  setFieldValue("[data-whatsapp]", phone);
+  setFieldValue("[data-email]", establishment.email);
   setFieldValue("[data-postal-code]", establishment.cep);
   setFieldValue("[data-address-line]", address);
   setFieldValue("[data-street-number]", establishment.numero);
@@ -380,7 +384,7 @@ const fillCustomerFromCnpjWs = (data) => {
   setFieldValue("[data-neighborhood]", establishment.bairro);
   setFieldValue("[data-city]", city.nome);
   setFieldValue("[data-state]", state.sigla);
-  setFieldValue("[data-segment]", segment, { onlyIfEmpty: true });
+  setFieldValue("[data-segment]", segment);
 
   if ((establishment.situacao_cadastral || "").toLowerCase() === "ativa") {
     setFieldValue("[data-status]", "active");
